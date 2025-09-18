@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
+    <!-- <script src="index.js"></script> -->
+    <title>Admin-User</title>
+</head>
+
+<body>
+    <h1>ADMIN PAGE</h1>
+    <h1>Fetching Data</h1>
+    <button >fetch data</button>
+    <div id="list"></div>
+
+    <h1>POST DATA</h1>
+    <form id="postForm123">
+        <input type="number" id="userId" placeholder="Enter Id"> <br><br>
+        <input type="text" id="userName" placeholder="Enter Name"> <br><br>
+        <input type="email" id="userEmail" placeholder="Enter Email"> <br> <br>
+        <input type="text" id="imageURL" placeholder="Enter image"> <br> <br>
+        <button type="submit">Submit</button>
+    </form>
+
+    <h1>PUT DATA</h1>
+    <form id="putForm">
+        <input type="number" id="updateId" placeholder="Enter update Id"><br> <br>
+        <input type="text" id="updateName" placeholder="Enter update name"><br> <br>
+        <input type="email" id="putEmail" placeholder="Enter update email"><br> <br>
+        <button type="submit">Update</button>
+    </form>
+
+    <h1>DELETE DATA</h1>
+    <form id="deleteForm">
+        <input type="number" id="deleteId">
+        <button type="submit">Delete</button>
+    </form>
+
+    <script>
+
+        async function fetchData() {
+            try {
+                const response = await fetch("http://localhost:3000/users")
+                const datas = await response.json()
+                const list = document.querySelector("#list")
+                for (let data of datas) {
+                    const items = document.createElement("div")
+                    items.innerHTML = `<img src="${data.imageURL}" height="100px" alt="image">
+                                        <p>${data.id}</p>
+                                        <p>${data.name}</p>
+                                        <p>${data.email}</p>`
+                    list.appendChild(items)
+                }
+
+            } catch (err) {
+                console.error("fetch error", err);
+            }
+        }
+        fetchData()
+
+
+        let postFRM = document.querySelector("#postForm123")
+        postFRM.addEventListener("submit", async function (e) {
+            e.preventDefault()
+
+            let id = document.querySelector("#userId").value
+            let name = document.querySelector("#userName").value.trim()
+            let email = document.querySelector("#userEmail").value.trim()
+            let imageURL = document.querySelector("#imageURL").value;
+            if (!id || !name || !email) return
+
+            const newData = { id, name, email, imageURL }
+
+
+            const response = await fetch("http://localhost:3000/users", {
+                method: "POST",
+                headers: { "content-type": "application/json" },
+                body: JSON.stringify(newData)
+            })
+
+        })
+
+        let putForm = document.querySelector("#putForm")
+        putForm.addEventListener("submit", (e) => {
+            e.preventDefault()
+            const id = document.querySelector("#updateId").value;
+            const name = document.querySelector("#updateName").value.trim();
+            const email = document.querySelector("#putEmail").value.trim();
+            if (!id || !name || !email) return
+            let updatedData = { name, email }
+
+            async function updated() {
+                const response = await fetch(`http://localhost:3000/users/${id}`, {
+                    method: "PUT",
+                    headers: { "content-type": "application/json" },
+                    body: JSON.stringify(updatedData)
+                })
+                putForm.reset()
+            }
+            updated()
+
+        })
+
+        let deletedForm = document.querySelector("#deleteForm")
+        deletedForm.addEventListener("submit",(e)=>{
+            e.preventDefault()
+            const id = document.querySelector("#deleteId").value
+            const confirmDelete = confirm(`Delete user id : ${id}`)
+            if(!confirmDelete) return;
+
+            async function DeleteData(){
+                const response =  await fetch(`http://localhost:3000/users/${id}`,{
+                    method:"Delete"
+                })
+            }
+            deletedForm.reset(
+            DeleteData()
+            )
+        })
+    </script>
+</body>
+
+</html>
